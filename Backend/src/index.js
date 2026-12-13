@@ -1,17 +1,56 @@
 import "dotenv/config"
 import connectDB from "./db/index.js";
 import { app } from "./app.js";
+import mongoose from "mongoose";
+import { startKeepAlive, stopKeepAlive } from "./utils/keepAlive.js";
+
+let server;
+let shuttingDown = false;
+
+const shutdown = () => {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    stopKeepAlive();
+
+    const forceExitTimer = setTimeout(() => {
+        console.error("Graceful shutdown timed out");
+        process.exit(1);
+    }, 10000);
+
+    server.close(async (error) => {
+        if (error) {
+            clearTimeout(forceExitTimer);
+            console.error("HTTP server shutdown failed");
+            process.exit(1);
+            return;
+        }
+
+        try {
+            await mongoose.disconnect();
+            clearTimeout(forceExitTimer);
+            process.exit(0);
+        } catch {
+            clearTimeout(forceExitTimer);
+            console.error("MongoDB shutdown failed");
+            process.exit(1);
+        }
+    })
+};
 
 connectDB()
-.then(() => {
-    const port = process.env.PORT || 8000
-    app.listen(port, () => {
-        console.log(`Server is running at port :${port}`);
+    .then(() => {
+        startKeepAlive();
+        const port = process.env.PORT || 8000;
+        server = app.listen(port, () => {
+            console.log(`Server is running at port :${port}`);
+        });
+        process.on("SIGTERM", shutdown);
+        process.on("SIGINT", shutdown);
     })
-} )
-.catch((err) => {
-    console.log("MONGO db connection failes!!!",err);
-})
+    .catch((error) => {
+        console.error("MongoDB connection failed:", error);
+        process.exit(1);
+    });
 
 
 

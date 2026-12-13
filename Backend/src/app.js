@@ -2,8 +2,14 @@ import express from "express"
 import cors from "cors"
 import cookieParser from "cookie-parser"
 import { ApiError } from "./utils/ApiError.js"
+import { databaseReadiness, liveness } from "./controllers/healthcheck.controller.js"
 
 const app = express()
+
+app.set("trust proxy", 1)
+
+app.route("/health").get(liveness).head(liveness)
+app.route("/health/db").get(databaseReadiness).head(databaseReadiness)
 
 const corsOrigin = process.env.CORS_ORIGIN?.trim()
 if (process.env.NODE_ENV === "production" && !corsOrigin) {
