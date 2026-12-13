@@ -1,0 +1,24 @@
+name: Render keep-alive backup
+
+on:
+  # GitHub scheduled runs can be delayed; this is only a backup to a real uptime monitor.
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Render health endpoints
+        env:
+          RENDER_URL: ${{ secrets.RENDER_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "$RENDER_URL" ]; then
+            echo "Repository secret RENDER_URL is required."
+            exit 1
+          fi
+          base_url="${RENDER_URL%/}"
+          curl --fail --silent --show-error --max-time 60 --retry 3 "$base_url/health"
+          curl --fail --silent --show-error --max-time 60 --retry 3 "$base_url/health/db"
