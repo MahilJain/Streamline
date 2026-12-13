@@ -5,10 +5,19 @@ import { ApiError } from "./utils/ApiError.js"
 
 const app = express()
 
-const configuredOrigins = (process.env.CORS_ORIGIN || "http://localhost:5173")
+const corsOrigin = process.env.CORS_ORIGIN?.trim()
+if (process.env.NODE_ENV === "production" && !corsOrigin) {
+    throw new Error("CORS_ORIGIN must be configured in production")
+}
+
+const configuredOrigins = (corsOrigin || "http://localhost:5173")
     .split(",")
     .map((origin) => origin.trim())
     .filter(Boolean)
+if (configuredOrigins.length === 0) {
+    throw new Error("CORS_ORIGIN must contain at least one origin")
+}
+
 const hasWildcardOrigin = configuredOrigins.includes("*")
 
 if (hasWildcardOrigin && process.env.NODE_ENV === "production") {
