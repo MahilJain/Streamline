@@ -40,7 +40,7 @@ CLOUDINARY_API_KEY=your-api-key
 CLOUDINARY_API_SECRET=your-api-secret
 ```
 
-The backend appends the database name `youtube` to `MONGODB_URL`. Set `CORS_ORIGIN` to the frontend origin when using a different host or port.
+The backend connects to the `youtube` database. `MONGODB_URL` can be a MongoDB URI with or without a database path and query options. Set `CORS_ORIGIN` to the frontend origin when using a different host or port.
 
 Install dependencies and start the API:
 
@@ -69,6 +69,16 @@ npm run dev
 ```
 
 Vite prints the local frontend URL when the server starts (by default, `http://localhost:5173`).
+
+## Deploy (Vercel + Render)
+
+1. Create a Render Web Service from this repository with **Root Directory** `Backend`, **Build Command** `npm install`, and **Start Command** `npm start`.
+2. Configure these backend environment variables in Render: `MONGODB_URL`, `CORS_ORIGIN`, `ACCESS_TOKEN_SECRET`, `ACCESS_TOKEN_EXPIRY`, `REFRESH_TOKEN_SECRET`, `REFRESH_TOKEN_EXPIRY`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, and `NODE_ENV=production`. Set `CORS_ORIGIN` to the exact Vercel site origin (no trailing slash). Render supplies `PORT`.
+3. Import the repository in Vercel with **Root Directory** `FrontEnd`, framework **Vite**, build command `npm run build`, and output directory `dist`.
+4. Set the Vercel environment variable `VITE_API_BASE_URL` to `https://<your-render-service>.onrender.com/api/v1`, then deploy. Redeploy the backend if you change `CORS_ORIGIN`.
+5. Check the API at `https://<your-render-service>.onrender.com/api/v1/healthcheck`.
+
+Use an Atlas connection URI for `MONGODB_URL` and configure Atlas network access so the Render service can connect. Keep backend credentials only in Render's environment settings, not in Vercel or source control.
 
 ## Available scripts
 
