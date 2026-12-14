@@ -10,7 +10,7 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   color: #18181b;
-  background: #fafafa;
+  background-color: #fafafa;
   font-optical-sizing: auto;
 }
 
@@ -18,10 +18,18 @@
   box-sizing: border-box;
 }
 
+.dark,
+html:has(.dark) {
+  color: #fafafa;
+  background-color: #18181b;
+}
+html,
 body {
   min-width: 320px;
-  min-height: 100vh;
+  min-height: 100%;
   margin: 0;
+  overflow-x : hidden;
+  background-color: inherit;
 }
 
 button,
