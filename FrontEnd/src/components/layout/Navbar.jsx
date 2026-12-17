@@ -40,7 +40,7 @@ function Navbar() {
 
   return (
     <header className="sticky top-0 z-20 border-b border-zinc-200 bg-white/95 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/95">
-      <div className="mx-auto flex h-16 max-w-[1600px] items-center gap-3 px-4 sm:px-6">
+      <div className="mx-auto flex min-h-16 max-w-[1600px] flex-wrap items-center gap-3 px-4 py-2 sm:h-16 sm:flex-nowrap sm:py-0 sm:px-6">
         <button
           type="button"
           aria-label="Toggle sidebar"
@@ -58,7 +58,7 @@ function Navbar() {
           </span>
         </Link>
 
-        <form onSubmit={handleSearch} role="search" className="mx-auto flex w-full max-w-xl">
+        <form onSubmit={handleSearch} role="search" className="order-3 mx-0 flex w-full max-w-none sm:order-none sm:mx-auto sm:max-w-xl sm:flex-1">
           <label htmlFor="site-search" className="sr-only">
             Search videos
           </label>
@@ -79,7 +79,7 @@ function Navbar() {
           </button>
         </form>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="order-2 flex shrink-0 items-center gap-2 sm:order-none">
           <Link
             to={user ? '/upload' : '/login'}
             className="hidden items-center gap-2 rounded-full bg-zinc-100 px-4 py-2 text-sm font-medium text-zinc-800 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700 sm:flex"
@@ -87,11 +87,19 @@ function Navbar() {
             <span aria-hidden="true">＋</span>
             Upload
           </Link>
+          <Link
+            to={user ? '/upload' : '/login'}
+            aria-label={user ? 'Upload a video' : 'Sign in to upload a video'}
+            className="grid size-10 shrink-0 place-items-center rounded-full bg-zinc-100 text-lg text-zinc-800 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700 sm:hidden"
+          >
+            <span aria-hidden="true">＋</span>
+          </Link>
           <button
             type="button"
             aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+            aria-pressed={theme === 'dark'}
             onClick={() => dispatch(toggleTheme())}
-            className="grid size-10 place-items-center rounded-full text-lg text-zinc-700 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800"
+            className="grid size-10 shrink-0 place-items-center rounded-full text-lg text-zinc-700 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800"
           >
             {theme === 'dark' ? '☀' : '☾'}
           </button>
